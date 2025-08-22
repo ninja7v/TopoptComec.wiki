@@ -126,3 +126,11 @@ Finally, you can save your result as
 # Bottom bar
 It displays the last logs line on the left for 3 seconds, and a loading bar on the right.
 It informs the user about the current status, and helps to debug.
+
+# Tests
+Test are implemented in the *Test* folder as Pytest. They are integrated in the GitHub workflow thanks to the *.github/workflows/tests.yml* file.
+
+To run all the tests:
+```cmd
+pytest
+```
