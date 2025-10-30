@@ -1,47 +1,80 @@
 Welcome to the Topopt-Comec wiki!
 =================================
-## History
+
+Topopt-Comec is an open-source tool for topology optimization of compliant mechanisms — with a user-friendly GUI and advanced visualization options.
+It helps users understand, explore and dive into the world of compliant mechanisms.
+
+![topopt-comec_intro](https://github.com/user-attachments/assets/4df7108a-b959-4a2e-ab8c-e94c6704d0b9)
+
+## Background
 This project started in 2021.
 
 I initially wrote some code to generate compliant mechanisms and visualize their motion. The problem? I had to tweak parameters directly in the code every single time — a real pain — and only I knew how to make it work.
 
-To make it usable for others (and future me), I decided to build an interface that could call each feature without manual parameter editing.
+To make it usable for others (and for future me), I decided to build an interface that could call each feature without manual parameter editing.
 
-The first version, Topopt-Comec V1, had a minimalist Tkinter GUI. It was the first step toward running optimizations without manually placing every element.
+The first version, Topopt-Comec V1, had a minimalist Tkinter GUI. It was the first step toward making compliant mechanisms accessible to everyone.
 
-Now, Topopt-Comec V2 is in development, with a much more capable UI, better features, and improved usability.
+Now, Topopt-Comec V2 comes with a much more capable UI, new features, and improved usability.
 
-Read under what it can do and how it works.
+Read below what it can do and how it works.
 
-# Design View
+---
+# 🚀 Quick start
+
+Clone/Download the repo
+
+```cmd
+git clone https://github.com/ninja7V/topopt-comec.git
+cd topopt-comec
+```
+
+Install dependencies
+```cmd
+pip install -r requirements.txt
+```
+Run
+```cmd
+python main.py
+```
+
+---
+# User Interface Overview
+
+## Design View
 The main display is a Matplotlib render of the parameters and the model.
 
 ⚠️ It may be laggy in 3D.
 
-# Panel
-All command are located in the right hand side foldable panel.
-![topopt-comec_foldable-sections](https://github.com/user-attachments/assets/479485df-1048-4881-9a4c-2e71cc2083b6)
+## Side panel
+All commands are located in the right hand side foldable panel.
 
 The panel contains
 * a header (title, info, display mode)
 * a preset container (pull-down, save, delete)
-* 7 foldables sections
+* 7 foldable sections
 * a footer (create, binarize, save)
 * a bottom bar (logs, loading bar)
+
+![topopt-comec_foldable-sections](https://github.com/user-attachments/assets/6bd64387-592b-466e-92f3-6c43a530b868)
 
 ## Header
 The info button is a link to the project GitHub page.
 
-The display mode button is a light/dark mode switch:
-![topopt-comec_display-mode](https://github.com/user-attachments/assets/a45f60b4-0817-433d-ad8c-c748312d416f)
+The display mode button is a light/dark mode switch.
+Dark mode is the default mode.
+To have the nicest UI, every icon is saved in svg format in two variants for each mode.
+
+![topopt-comec_display-mode](https://github.com/user-attachments/assets/5c8841cc-2844-45af-84b6-ff8ea40a4884)
 
 ## Presets
 It is possible to choose a preset from the saved one, save your own, and delete one.
-![topopt-comec_presets](https://github.com/user-attachments/assets/ae1169ea-7264-49ed-b44d-ce29aef7ac7a)
 
 The data will be stored in the Topopt-Comec\presets.json file.
 There is no renaming option.
 Switching preset will remove the current result.
+
+![topopt-comec_presets](https://github.com/user-attachments/assets/5b00d2ed-dfb0-46f1-bda4-dfefc1e63295)
 
 ## Foldables sections
 
@@ -49,20 +82,19 @@ Switching preset will remove the current result.
 Set the size of the rectangle frame. For a 2D mechanism, set the Z-axis to 0.
 Then set the volume fraction (between 0 and 1) to fill the domain.
 
-👁️ Preview: display the frame with the axis scale and label.
+👁️ Preview: display the frame with the axis scale and labels.
 
-### Void Region section
-You have the possibility to add a void (empty) region in the domain. It can be either a square or a circle (cube or sphere in 3D).
+![topopt-comec_dimensions](https://github.com/user-attachments/assets/64b3f0be-1902-4039-ac4a-dc868a45f567)
+
+### Regions section
+You have the possibility to add a void/filled region in the domain. It can be either a square or a circle (cube or sphere in 3D).
 
 Give it a center inside the domain and a radius.
+The regions don't count in the volume fraction.
 
-There is an enhancement issue to add more than 1 void section.
-![topopt-comec_void-region](https://github.com/user-attachments/assets/2ec545ec-0937-45be-a296-ddb5d3547abd)
+👁️ Preview: display a green dotted frame.
 
-There is an enhancement issue to add more than 1 void section.
-
-👁️ Preview: display a green doted frame.
-
+![topopt-comec_regions](https://github.com/user-attachments/assets/59742bd2-fa9b-419b-a431-8a3ee51cf8d4)
 
 ### Forces section
 You have to set at least one input force (red) and one output force (blue).
@@ -71,46 +103,61 @@ The center of each force have to be located in the domain.
 
 A force without direction will not be considered.
 
-There is an enhancement issue to add more or less than 2 output force.
+👁️ Preview: display forces as red and blue arrows.
 
-👁️ Preview: display a forces as red and blue arrows.
+![topopt-comec_forces](https://github.com/user-attachments/assets/0cdd289c-e7a2-46c4-b476-fb5178520428)
 
 ### Supports section
-Supports are fixed part on which the materials can hand on.
+Supports are fixed points on which the materials can attach.
 
 The supports have to be located in the domain.
 
-At least one support have to be set.
+Supports are not required.
 
-There is an enhancement issue to add more or less than 4 supports.
-
-👁️ Preview: display a supports as black triangles.
+👁️ Preview: display supports as black triangles.
 
 ### Material section
 Set the characteristics (Young’s Modulus and Poisson’s Ratio) of the material.
 
 On top of that you can set it with your favourite colour.
 
+Choose an initialization type (while respecting the volume fraction):
+* uniform, where each voxel will have the same density (default)
+* around activity points, where material will be mostly around the forces and the supports
+* random, who knows!
+
 👁️ Preview: display the material as shades of the selected colour.
+
+![topopt-comec_material](https://github.com/user-attachments/assets/e5f92548-068b-4c7c-899d-af3967839a76)
 
 ### Optimizer section
 The optimizer is a SIMP method with linear optimization based on a modified version of [165-line topology optimization code](https://www.topopt.mek.dtu.dk/Apps-and-software/Topology-optimization-codes-written-in-Python) from DTU.
-
-This section doesn't have a preview display the material as shades of the selected colour.
+Here are the main steps for each iteration:
+* Finite element analysis to get the displacement vector
+* Filtering
+* Optimality criterion update
 
 2 filters are available:
 * sensitivity: averages sensitivities to ensure stable and physically meaningful optimization gradients
 * density: smooths the material distribution to avoid checkerboard patterns and mesh dependency
-In general you will get a good result starting a around 30 iterations.
+In general you will get a good result starting around 30 iterations.
+
+The penalization parameter penalizes the intermediate densities. The higher, the faster the shades of gray will disappear.
+
+The maximum change parameter limits the material displacement between the iterations. The higher, the faster the result appears, but often at a result quality cost.
+
+![topopt-comec_optimizer](https://github.com/user-attachments/assets/dbca63f3-67b4-4f44-b18e-9d380ef59271)
 
 ### Displacement section
-One you have a result, you can see how it will move when the input force is applied.
+Once you have a result, you can see how it will move when the input force is applied.
 
-The displacement value it the total displacement, which means each iteration will move a fraction of it.
+The displacement value is the total displacement, which means each iteration will move a fraction of it.
 
 If one iteration is set, a simple linear projection will be rendered, otherwise a more complex algorithm will be operated.
 
 👁️ Preview: display the displacement directions at some positions as red arrows.
+
+![topopt-comec_displacement](https://github.com/user-attachments/assets/48e16274-24a3-4beb-8b01-9499c8076b0a)
 
 ## Footer
 In the footer, you will find the create button surrounded by a nice orange animation. After clicking create, you will have the possibility to stop the process.
@@ -119,18 +166,37 @@ Next to it is the binarizer to threshold the result. This will give you a pure b
 
 Finally, you can save your result as
 * png, to set it as your new background
-* vti, to see it even better in Paraview
-* stl, to process it in your favourite CAD software, or 3D print it
-![topopt-comec_create](https://github.com/user-attachments/assets/b19c64fb-57ac-4062-b609-8bd821b60bb9)
+* vti, to see it in [Paraview](https://www.paraview.org/)
+* stl, to process it in your favourite CAD software (here in [Blender](https://www.blender.org/)) or 3D print it
+
+![topopt-comec_exports](https://github.com/user-attachments/assets/c11967b9-7617-40e7-90e0-2a59b7a3425d)
 
 # Bottom bar
-It displays the last logs line on the left for 3 seconds, and a loading bar on the right.
+It displays the latest logs line on the left for 3 seconds, and a loading bar on the right.
 It informs the user about the current status, and helps to debug.
 
+---
 # Tests
-Test are implemented in the *Test* folder as Pytest. They are integrated in the GitHub workflow thanks to the *.github/workflows/tests.yml* file.
-
-To run all the tests:
+Some checks and tests are integrated in the GitHub workflow thanks to the *.github/workflows/tests.yml* file:
+* ruff: analyze the code
+```cmd
+ruff check .
+```
+* black: format the code
+```cmd
+black --check .
+```
+* pytest: test the core functionalities
 ```cmd
 pytest
 ```
+
+![topopt-comec_tests](https://github.com/user-attachments/assets/a74eef90-a51f-4376-85b4-8d1e332a85a9)
+
+---
+# Architecture
+
+<img width="1054" height="659" alt="architecture" src="https://github.com/user-attachments/assets/1aca2ac0-8eec-4dd7-a5f4-281a1d25e726" />
+
+---
+💬 Contributions, feedback, and ideas are always welcome!
