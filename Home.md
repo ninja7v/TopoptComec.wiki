@@ -9,7 +9,7 @@ It helps users understand, explore and dive into the world of compliant mechanis
 ## Background
 This project started in 2021.
 
-I initially wrote some code to generate compliant mechanisms and visualize their motion. The problem? I had to tweak parameters directly in the code every single time — a real pain — and only I knew how to make it work.
+I (ninja7v) initially wrote some code to generate compliant mechanisms and visualize their motion. The problem? I had to tweak parameters directly in the code every single time — a real pain — and only I knew how to make it work.
 
 To make it usable for others (and for future me), I decided to build an interface that could call each feature without manual parameter editing.
 
@@ -62,7 +62,7 @@ The panel contains
 The info button is a link to the project GitHub page.
 
 The display mode button is a light/dark mode switch.
-Dark mode is the default mode.
+The default mode is your OS default theme.
 To have the nicest UI, every icon is saved in svg format in two variants for each mode.
 
 ![topopt-comec_display-mode](https://github.com/user-attachments/assets/5c8841cc-2844-45af-84b6-ff8ea40a4884)
