@@ -38,6 +38,11 @@ Run
 python main.py
 ```
 
+Create an executable (optional)
+```cmd
+pyinstaller main.py
+```
+
 ---
 # User Interface Overview
 
