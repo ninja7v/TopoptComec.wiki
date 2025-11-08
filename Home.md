@@ -1,7 +1,7 @@
-Welcome to the Topopt-Comec wiki!
+Welcome to the Topopt Comec wiki!
 =================================
 
-Topopt-Comec is an open-source tool for topology optimization of compliant mechanisms — with a user-friendly GUI and advanced visualization options.
+Topopt Comec is an open-source tool for topology optimization of compliant mechanisms — with a user-friendly GUI and advanced visualization options.
 It helps users understand, explore and dive into the world of compliant mechanisms.
 
 ![topopt-comec_intro](https://github.com/user-attachments/assets/4df7108a-b959-4a2e-ab8c-e94c6704d0b9)
@@ -13,9 +13,9 @@ I (ninja7v) initially wrote some code to generate compliant mechanisms and visua
 
 To make it usable for others (and for future me), I decided to build an interface that could call each feature without manual parameter editing.
 
-The first version, Topopt-Comec V1, had a minimalist Tkinter GUI. It was the first step toward making compliant mechanisms accessible to everyone.
+The first version, Topopt Comec V1, had a minimalist Tkinter GUI. It was the first step toward making compliant mechanisms accessible to everyone.
 
-Now, Topopt-Comec V2 comes with a much more capable UI, new features, and improved usability.
+Now, Topopt Comec V2 comes with a much more capable UI, new features, and improved usability.
 
 Read below what it can do and how it works.
 
@@ -102,7 +102,9 @@ The regions don't count in the volume fraction.
 ![topopt-comec_regions](https://github.com/user-attachments/assets/59742bd2-fa9b-419b-a431-8a3ee51cf8d4)
 
 ### Forces section
-You have to set at least one input force (red) and one output force (blue).
+You have to set at least one input force (red).
+If not support is set, an one output force (blue) is also mandatory.
+The mechanism will be compliant when giving output forces, otherwise, it will be a rigid structure.
 
 The center of each force have to be located in the domain.
 
@@ -115,9 +117,9 @@ A force without direction will not be considered.
 ### Supports section
 Supports are fixed points on which the materials can attach.
 
-The supports have to be located in the domain.
+Supports are not required, unless no output force (blue) is defined.
 
-Supports are not required.
+The supports have to be located in the domain.
 
 👁️ Preview: display supports as black triangles.
 
@@ -147,9 +149,13 @@ Here are the main steps for each iteration:
 * density: smooths the material distribution to avoid checkerboard patterns and mesh dependency
 In general you will get a good result starting around 30 iterations.
 
-The penalization parameter penalizes the intermediate densities. The higher, the faster the shades of gray will disappear.
+If no output force is defined, the classic optimization algorithm for rigid structure will be used. Otherwise, the modified algorithm for compliant mechanisms will be used. The difference between the 2 versions of the algorithm lies in the filtration.
 
-The maximum change parameter limits the material displacement between the iterations. The higher, the faster the result appears, but often at a result quality cost.
+The penalization parameter penalizes the intermediate densities. The higher, the faster the shades of grey will disappear.
+
+The eta parameter is an exponent coefficient in the OC update to controls aggressiveness of density updates. The lower, the slower and more stable, the higher, the faster but riskier.
+
+The maximum change parameter limits the material displacement between the iterations. Similarly to eta, the lower, the slower but more stable, the higher, the faster the result appears but often at a result quality cost.
 
 ![topopt-comec_optimizer](https://github.com/user-attachments/assets/dbca63f3-67b4-4f44-b18e-9d380ef59271)
 
