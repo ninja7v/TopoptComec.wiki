@@ -52,6 +52,8 @@ The main display is a Matplotlib render of the parameters and the model.
 ⚠️ It may be laggy in 3D.
 
 ## Side panel
+The UI is designed with PySide6. To debug (missing dll, ...), the environment variable "QT_DEBUG_PLUGINS" is very helpfull.
+
 All commands are located in the right hand side foldable panel.
 
 The panel contains
@@ -117,11 +119,13 @@ A force without direction will not be considered.
 ### Supports section
 Supports are fixed points on which the materials can attach.
 
-Supports are not required, unless no output force (blue) is defined.
+Supports are not required, unless no output force (blue) is defined. They can be removed or added up to 10.
 
 The supports have to be located in the domain.
 
 👁️ Preview: display supports as black triangles.
+
+![topopt-comec_supports](https://github.com/user-attachments/assets/c21bb4d2-9b11-4af3-8fb9-6040a54aef52)
 
 ### Material section
 Set the characteristics (Young’s Modulus and Poisson’s Ratio) of the material.
