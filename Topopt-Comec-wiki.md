@@ -1,8 +1,8 @@
 Welcome to the Topopt Comec wiki!
 =================================
 
-Topopt Comec is an open-source tool for topology optimization of compliant mechanisms — with a user-friendly GUI and advanced visualization options.
-It helps users understand, explore and dive into the world of compliant mechanisms.
+Topopt Comec is an open-source tool for topology optimization of compliant mechanisms — with a user-friendly GUI, CLI and advanced options.
+It helps users dive into the world of compliant mechanisms by understanding, exploring, producing usable of compliant mechanisms.
 
 ![topopt-comec_intro](https://github.com/user-attachments/assets/4df7108a-b959-4a2e-ab8c-e94c6704d0b9)
 
@@ -34,10 +34,15 @@ Install dependencies
 pip install -r requirements.txt
 ```
 Run
+
+GUI:
 ```cmd
 python main.py
 ```
-
+CLI:
+```cmd
+py main.py -preset ForceInverter_2Sup_2D
+```
 Create an executable (optional)
 ```cmd
 pyinstaller main.py
@@ -94,7 +99,7 @@ Then set the volume fraction (between 0 and 1) to fill the domain.
 ![topopt-comec_dimensions](https://github.com/user-attachments/assets/64b3f0be-1902-4039-ac4a-dc868a45f567)
 
 ### Regions section
-You have the possibility to add a void/filled region in the domain. It can be either a square or a circle (cube or sphere in 3D).
+You have the possibility to add a void/filled regions in the domain. It can be either a square or a circle (cube or sphere in 3D).
 
 Give it a center inside the domain and a radius.
 The regions don't count in the volume fraction.
@@ -105,7 +110,7 @@ The regions don't count in the volume fraction.
 
 ### Forces section
 You have to set at least one input force (red).
-If not support is set, an one output force (blue) is also mandatory.
+If no support is set, an one output force (blue) is also mandatory.
 The mechanism will be compliant when giving output forces, otherwise, it will be a rigid structure.
 
 The center of each force have to be located in the domain.
@@ -127,17 +132,19 @@ The supports have to be located in the domain.
 
 ![topopt-comec_supports](https://github.com/user-attachments/assets/c21bb4d2-9b11-4af3-8fb9-6040a54aef52)
 
-### Material section
-Set the characteristics (Young’s Modulus and Poisson’s Ratio) of the material.
-
-On top of that you can set it with your favourite colour.
-
+### Materials section
 Choose an initialization type (while respecting the volume fraction):
 * uniform, where each voxel will have the same density (default)
 * around activity points, where material will be mostly around the forces and the supports
 * random, who knows!
 
-👁️ Preview: display the material as shades of the selected colour.
+You have to set at least one material with the classic characteristics:
+* Young’s Modulus
+* Poisson’s Ratio
+
+You can assign a colour do differentiate the materials.
+
+👁️ Preview: display the materials as shades of the selected colour.
 
 ![topopt-comec_material](https://github.com/user-attachments/assets/e5f92548-068b-4c7c-899d-af3967839a76)
 
@@ -148,23 +155,37 @@ Here are the main steps for each iteration:
 * Filtering
 * Optimality criterion update
 
-2 filters are available:
+If no output force is defined, the classic optimization algorithm for rigid structure will be used. Otherwise, the modified algorithm for compliant mechanisms will be used. The difference between the 2 versions of the algorithm lies in the filtration. If 
+
+Two filters are available:
 * sensitivity: averages sensitivities to ensure stable and physically meaningful optimization gradients
 * density: smooths the material distribution to avoid checkerboard patterns and mesh dependency
-In general you will get a good result starting around 30 iterations.
 
-If no output force is defined, the classic optimization algorithm for rigid structure will be used. Otherwise, the modified algorithm for compliant mechanisms will be used. The difference between the 2 versions of the algorithm lies in the filtration.
+It is however possible to run without any of them.
 
-The penalization parameter penalizes the intermediate densities. The higher, the faster the shades of grey will disappear.
+One the filter chosen, there many parameters to tweak:
 
-The eta parameter is an exponent coefficient in the OC update to controls aggressiveness of density updates. The lower, the slower and more stable, the higher, the faster but riskier.
+* The penalization parameter penalizes the intermediate densities. The higher, the faster the shades of grey will disappear.
 
-The maximum change parameter limits the material displacement between the iterations. Similarly to eta, the lower, the slower but more stable, the higher, the faster the result appears but often at a result quality cost.
+* The eta parameter is an exponent coefficient in the OC update to controls aggressiveness of density updates. The lower, the slower and more stable, the higher, the faster but riskier.
+
+* The maximum change parameter limits the material displacement between the iterations. Similarly to eta, the lower, the slower but more stable, the higher, the faster the result appears but often at a result quality cost.
+
+* The number of iterations let you control the convergence. In general you will get a good result starting around 30 iterations.
+
+To speed up the process for big mechanisms, you can chose the iterative solver. It has been carefully chosen to give the faster results: Gradient Conjugate with Jacobi preconditioning.
 
 ![topopt-comec_optimizer](https://github.com/user-attachments/assets/dbca63f3-67b4-4f44-b18e-9d380ef59271)
 
+### Analysis section
+Once you have a result, you can analyze it through the following characteristics:
+* Does it contains some checkerboard patterns?
+* Is it watertight?
+* Is is thresholded?
+* Is is efficient?
+
 ### Displacement section
-Once you have a result, you can see how it will move when the input force is applied.
+Analyze is good, seeing the mechanism in action is even better! You can here see how it will move when the input force is applied.
 
 The displacement value is the total displacement, which means each iteration will move a fraction of it.
 
@@ -180,9 +201,10 @@ In the footer, you will find the create button surrounded by a nice orange anima
 Next to it is the binarizer to threshold the result. This will give you a pure black and white plot.
 
 Finally, you can save your result as
-* png, to set it as your new background
-* vti, to see it in [Paraview](https://www.paraview.org/)
-* stl, to process it in your favourite CAD software (here in [Blender](https://www.blender.org/)) or 3D print it
+* png → to set it as background
+* vti → visualize in [Paraview](https://www.paraview.org/)
+* stl → process in CAD (here in [Blender](https://www.blender.org/)) or 3D print it
+* 3mf → keep colours/materials (view in [FreeCAD](https://www.freecad.org/))
 
 ![topopt-comec_exports](https://github.com/user-attachments/assets/c11967b9-7617-40e7-90e0-2a59b7a3425d)
 
@@ -193,25 +215,130 @@ It informs the user about the current status, and helps to debug.
 ---
 # Tests
 Some checks and tests are integrated in the GitHub workflow thanks to the *.github/workflows/tests.yml* file:
-* ruff: analyze the code
+* 🇷 ruff: analyze the code
 ```cmd
 ruff check .
 ```
-* black: format the code
+* ⚫ black: format the code
 ```cmd
 black --check .
 ```
-* pytest: test the core functionalities
+* 🦎 lizard: analyze the complexity of the code
+```cmd
+lizard -L 150 -C 30 -w .
+```
+* 🐍 pytest: test the core functionalities
 ```cmd
 pytest
 ```
-
-![topopt-comec_tests](https://github.com/user-attachments/assets/a74eef90-a51f-4376-85b4-8d1e332a85a9)
+<img width="1058" height="400" alt="image" src="https://github.com/user-attachments/assets/1b13cb3a-501f-4fe3-99b6-7e0dac5bd7f5" />
 
 ---
 # Architecture
 
-<img width="1054" height="659" alt="architecture" src="https://github.com/user-attachments/assets/1aca2ac0-8eec-4dd7-a5f4-281a1d25e726" />
+## File structure
+```
+Topopt-Comec
+├── app
+│   ├── core
+│   │   ├── analyzers.py
+│   │   ├── displacements.py
+│   │   ├── fem.py
+│   │   ├── initializers.py
+│   │   └── optimizers.py
+│   ├── ui
+│   │   ├── exporters.py
+│   │   ├── icons.py
+│   │   ├── main_window.py
+│   │   ├── parameter_manager.py
+│   │   ├── plotting.py
+│   │   ├── themes.py
+│   │   ├── widgets.py
+│   │   └── workers.py
+│   └── cli.py
+├── icons
+│   └── ....svg
+├── results
+│   ├── ....png
+│   ├── ....stl
+│   ├── ....vti
+│   └── ....3mf
+├── tests
+│   ├── conftest.py
+│   ├── presets_test.json
+│   └── test_....py
+├── .gitignore
+├── main.py
+├── presets.json
+├── README.md
+└── requirements.txt
+```
 
+## Diagrams
+
+### Workflow
+<img width="1026" height="646" alt="architecture" src="https://github.com/user-attachments/assets/c068fe78-9d29-4028-b73c-9ea445aa15f1" />
+
+### Mermaid
+⚠️Auto generated, contains errors, to be corrected⚠️
+```mermaid
+flowchart TB
+
+%% ===== Entry =====
+main_py["main.py"]
+cli_py["app/cli.py"]
+presets_json["presets.json"]
+
+main_py --> ui_main
+main_py -->|--preset flag| cli_py
+cli_py --> presets_json
+
+%% ===== UI =====
+subgraph UI
+    ui_main["app/ui/main_window.py"]
+    widgets["widgets.py"]
+    plotting["plotting.py"]
+    param_mgr["parameter_manager.py"]
+    themes["themes.py"]
+    icons_py["icons.py"]
+    exporters["exporters.py"]
+    workers["workers.py"]
+
+    ui_main --> plotting
+    ui_main --> param_mgr
+    ui_main --> widgets
+    widgets --> themes
+    widgets -->|Create click| workers
+end
+
+%% ===== CORE =====
+subgraph CORE
+    init["initializers.py"]
+    opt["optimizers.py"]
+    ana["analyzers.py"]
+    disp["displacements.py"]
+    fem["fem.py"]
+end
+
+workers --> init
+workers --> opt
+workers --> ana
+workers --> disp
+workers --> fem
+
+workers -->|update UI| widgets
+workers --> exporters
+
+%% ===== Resources =====
+icons_folder["icons/*.svg"]
+results["results/*.png *.stl *.vti *.3mf"]
+tests["tests/test_*.py"]
+gh[".github/test.yml"]
+
+icons_py --> icons_folder
+exporters --> results
+gh --> tests
+tests --> main_py
+```
 ---
 💬 Contributions, feedback, and ideas are always welcome!
