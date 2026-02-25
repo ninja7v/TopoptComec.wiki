@@ -4,7 +4,7 @@ Welcome to the Topopt Comec wiki!
 Topopt Comec is an open-source tool for topology optimization of compliant mechanisms — with a user-friendly GUI, CLI and advanced options.
 It helps users dive into the world of compliant mechanisms by understanding, exploring, producing usable of compliant mechanisms.
 
-![topopt-comec_intro](https://github.com/user-attachments/assets/4df7108a-b959-4a2e-ab8c-e94c6704d0b9)
+![topopt-comec_intro](https://github.com/user-attachments/assets/d52dd0da-99f2-4d63-a41b-cecffa173796)
 
 ## Background
 This project started in 2021.
@@ -57,7 +57,7 @@ The main display is a Matplotlib render of the parameters and the model.
 ⚠️ It may be laggy in 3D.
 
 ## Side panel
-The UI is designed with PySide6. To debug (missing dll, ...), the environment variable "QT_DEBUG_PLUGINS" is very helpfull.
+The UI is designed with PySide6. To debug (missing dll, ...), the environment variable "QT_DEBUG_PLUGINS" is very helpful.
 
 All commands are located in the right hand side foldable panel.
 
@@ -68,7 +68,7 @@ The panel contains
 * a footer (create, binarize, save)
 * a bottom bar (logs, loading bar)
 
-![topopt-comec_foldable-sections](https://github.com/user-attachments/assets/6bd64387-592b-466e-92f3-6c43a530b868)
+![topopt-comec_foldable-sections](https://github.com/user-attachments/assets/aaac970c-098c-49b2-b00e-a44b4d1184da)
 
 ## Header
 The info button is a link to the project GitHub page.
@@ -77,7 +77,7 @@ The display mode button is a light/dark mode switch.
 The default mode is your OS default theme.
 To have the nicest UI, every icon is saved in svg format in two variants for each mode.
 
-![topopt-comec_display-mode](https://github.com/user-attachments/assets/5c8841cc-2844-45af-84b6-ff8ea40a4884)
+![topopt-comec_display-mode](https://github.com/user-attachments/assets/dd99dedc-392a-410f-b146-082811cc6146)
 
 ## Presets
 It is possible to choose a preset from the saved one, save your own, and delete one.
@@ -86,7 +86,7 @@ The data will be stored in the Topopt-Comec\presets.json file.
 There is no renaming option.
 Switching preset will remove the current result.
 
-![topopt-comec_presets](https://github.com/user-attachments/assets/5b00d2ed-dfb0-46f1-bda4-dfefc1e63295)
+![topopt-comec_presets](https://github.com/user-attachments/assets/b7840a54-79b3-40b7-bd83-b794c2a161d8)
 
 ## Foldables sections
 
@@ -96,7 +96,7 @@ Then set the volume fraction (between 0 and 1) to fill the domain.
 
 👁️ Preview: display the frame with the axis scale and labels.
 
-![topopt-comec_dimensions](https://github.com/user-attachments/assets/64b3f0be-1902-4039-ac4a-dc868a45f567)
+![topopt-comec_dimensions](https://github.com/user-attachments/assets/3f722d68-2e9b-46d3-a71c-5c0a9de21ee9)
 
 ### Regions section
 You have the possibility to add a void/filled regions in the domain. It can be either a square or a circle (cube or sphere in 3D).
@@ -106,7 +106,7 @@ The regions don't count in the volume fraction.
 
 👁️ Preview: display a green dotted frame.
 
-![topopt-comec_regions](https://github.com/user-attachments/assets/59742bd2-fa9b-419b-a431-8a3ee51cf8d4)
+![topopt-comec_regions](https://github.com/user-attachments/assets/ea5c17ef-d190-4944-8d0d-45e134e04fca)
 
 ### Forces section
 You have to set at least one input force (red).
@@ -130,7 +130,7 @@ The supports have to be located in the domain.
 
 👁️ Preview: display supports as black triangles.
 
-![topopt-comec_supports](https://github.com/user-attachments/assets/c21bb4d2-9b11-4af3-8fb9-6040a54aef52)
+![topopt-comec_supports](https://github.com/user-attachments/assets/c72013e5-6502-4c60-b455-c9b74fe54114)
 
 ### Materials section
 Choose an initialization type (while respecting the volume fraction):
@@ -146,7 +146,7 @@ You can assign a colour do differentiate the materials.
 
 👁️ Preview: display the materials as shades of the selected colour.
 
-![topopt-comec_material](https://github.com/user-attachments/assets/e5f92548-068b-4c7c-899d-af3967839a76)
+![topopt-comec_material](https://github.com/user-attachments/assets/ce160503-e3c8-4251-ae81-748e53d30572)
 
 ### Optimizer section
 The optimizer is a SIMP method with linear optimization based on a modified version of [165-line topology optimization code](https://www.topopt.mek.dtu.dk/Apps-and-software/Topology-optimization-codes-written-in-Python) from DTU.
@@ -174,6 +174,8 @@ One the filter chosen, there many parameters to tweak:
 * The number of iterations let you control the convergence. In general you will get a good result starting around 30 iterations.
 
 To speed up the process for big mechanisms, you can chose the iterative solver. It has been carefully chosen to give the faster results: Gradient Conjugate with Jacobi preconditioning.
+
+Note: the cuda solver (from cupy) is not used is the user has a Nvidia GPU because the performance gains occurs for huge matrixs (>300000 elem) which are normally not used.
 
 ![topopt-comec_optimizer](https://github.com/user-attachments/assets/dbca63f3-67b4-4f44-b18e-9d380ef59271)
 
@@ -231,7 +233,7 @@ lizard -L 150 -C 30 -w .
 ```cmd
 pytest
 ```
-<img width="1058" height="400" alt="image" src="https://github.com/user-attachments/assets/1b13cb3a-501f-4fe3-99b6-7e0dac5bd7f5" />
+<img width="1053" height="437" alt="topopt-comec_tests" src="https://github.com/user-attachments/assets/32048dc5-0b84-4044-80d0-5633e4d7a13a" />
 
 ---
 # Architecture
@@ -268,6 +270,7 @@ Topopt-Comec
 │   ├── presets_test.json
 │   └── test_....py
 ├── .gitignore
+├── CONTRIBUTING.mx
 ├── main.py
 ├── presets.json
 ├── README.md
@@ -277,68 +280,78 @@ Topopt-Comec
 ## Diagrams
 
 ### Workflow
-<img width="1026" height="646" alt="architecture" src="https://github.com/user-attachments/assets/c068fe78-9d29-4028-b73c-9ea445aa15f1" />
+<img width="1024" height="650" alt="architecture" src="https://github.com/user-attachments/assets/372b32b5-5c2d-4cc8-8c08-440251383517" />
 
 ### Mermaid
-⚠️Auto generated, contains errors, to be corrected⚠️
+⚠️ Mostly right but to some arrows are missing/wrong ⚠️
 ```mermaid
 flowchart TB
-
-%% ===== Entry =====
+%% ===== Entry & Config =====
 main_py["main.py"]
-cli_py["app/cli.py"]
 presets_json["presets.json"]
-
+%% ===== APP Box =====
+subgraph APP ["app"]
+    cli_py["cli.py"]
+    %% ===== UI Box =====
+    subgraph UI ["app/ui"]
+        ui_main["main_window.py"]
+        widgets["widgets.py"]
+        plotting["plotting.py"]
+        param_mgr["parameter_manager.py"]
+        themes["themes.py"]
+        icons_py["icons.py"]
+        exporters["exporters.py"]
+        workers["workers.py"]
+    end
+    %% ===== CORE Box =====
+    subgraph CORE ["app/core"]
+        init["initializers.py"]
+        opt["optimizers.py"]
+        ana["analyzers.py"]
+        disp["displacements.py"]
+        fem["fem.py"]
+    end
+end
+%% Entry Connections
 main_py --> ui_main
-main_py -->|--preset flag| cli_py
-cli_py --> presets_json
-
-%% ===== UI =====
-subgraph UI
-    ui_main["app/ui/main_window.py"]
-    widgets["widgets.py"]
-    plotting["plotting.py"]
-    param_mgr["parameter_manager.py"]
-    themes["themes.py"]
-    icons_py["icons.py"]
-    exporters["exporters.py"]
-    workers["workers.py"]
-
-    ui_main --> plotting
-    ui_main --> param_mgr
-    ui_main --> widgets
-    widgets --> themes
-    widgets -->|Create click| workers
-end
-
-%% ===== CORE =====
-subgraph CORE
-    init["initializers.py"]
-    opt["optimizers.py"]
-    ana["analyzers.py"]
-    disp["displacements.py"]
-    fem["fem.py"]
-end
-
-workers --> init
+main_py -->|"--preset flag"| cli_py
+%% CLI Logic
+cli_py -.->|"reads"| presets_json
+cli_py --> opt
+cli_py --> exporters
+%% UI Internal Flow
+ui_main --> plotting
+ui_main --> param_mgr
+ui_main --> widgets
+ui_main --> icons_py
+ui_main --> exporters
+widgets --> themes
+widgets --> icons_py
+widgets -->|"Create click"| workers
+%% Connections from Workers into Core
 workers --> opt
 workers --> ana
 workers --> disp
-workers --> fem
-
-workers -->|update UI| widgets
-workers --> exporters
-
-%% ===== Resources =====
+%% Internal Core Dependencies
+opt --> init
+opt --> fem
+disp --> fem
+plotting --> init
+%% Callbacks and Outputs
+workers -->|"update UI"| widgets
+%% ===== Resources & Output =====
 icons_folder["icons/*.svg"]
-results["results/*.png *.stl *.vti *.3mf"]
-tests["tests/test_*.py"]
-gh[".github/test.yml"]
-
-icons_py --> icons_folder
+results["results/*.png, *.stl, *.vti, *.3mf"]
+icons_py -.-> icons_folder
 exporters --> results
-gh --> tests
-tests --> main_py
+%% ===== Tests Box =====
+subgraph Tests ["tests"]
+    tests_py["test_*.py"]
+    conftest["conftest.py"]
+    presets_test["presets_test.json"]
+end
+%% Tests Relationship
+Tests -.->|"imports and tests"| APP
 ```
 ---
 💬 Contributions, feedback, and ideas are always welcome!
