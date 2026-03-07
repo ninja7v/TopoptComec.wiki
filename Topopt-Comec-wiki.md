@@ -1,10 +1,10 @@
-Welcome to the Topopt Comec wiki!
+Welcome to the TopoptComec wiki!
 =================================
 
-Topopt Comec is an open-source tool for topology optimization of compliant mechanisms — with a user-friendly GUI, CLI and advanced options.
+TopoptComec is an open-source tool for topology optimization of compliant mechanisms — with a user-friendly GUI, CLI and advanced options.
 It helps users dive into the world of compliant mechanisms by understanding, exploring, producing usable of compliant mechanisms.
 
-![topopt-comec_intro](https://github.com/user-attachments/assets/d52dd0da-99f2-4d63-a41b-cecffa173796)
+![topoptcomec_intro](https://github.com/user-attachments/assets/d52dd0da-99f2-4d63-a41b-cecffa173796)
 
 ## Background
 This project started in 2021.
@@ -13,40 +13,76 @@ I (ninja7v) initially wrote some code to generate compliant mechanisms and visua
 
 To make it usable for others (and for future me), I decided to build an interface that could call each feature without manual parameter editing.
 
-The first version, Topopt Comec V1, had a minimalist Tkinter GUI. It was the first step toward making compliant mechanisms accessible to everyone.
+**TopoptComec v1** (September 2024) was the first public release. It featured a simple Tkinter GUI with interactive placement of forces and supports, real-time visualization, and PNG export. It was the first step toward making compliant mechanism design accessible to everyone.
 
-Now, Topopt Comec V2 comes with a much more capable UI, new features, and improved usability.
+**TopoptComec v2** (November 2025) brought a complete UI overhaul. We switched from Tkinter to PySide6, added a modern scalable interface with themes, live parameter preview, displacement animation, multiple forces/supports, intermediate steps, and export to .vti/.stl for ParaView and CAD software. The code was also fully refactored for easier extensions and better stability.
 
-Read below what it can do and how it works.
+**TopoptComec v3** (March 2026) is the biggest leap yet. This version delivers a 10× faster optimizer, multi-material design, time estimation, analysis metrics, 3MF export, CLI support for huge mechanisms, support radius control, optional filter removal, and a refined UI with improved dark mode and bigger controls. Every area — speed, features, stability, and usability — has been significantly improved.
+
+Read below to see what it can do and how it works.
 
 ---
-# 🚀 Quick start
+# 🚀 Start
 
-Clone/Download the repo
+### Prerequisites
+- **Python 3.10+**
+- Git (to clone the repo if wanted)
+- Optional but **strongly recommended**: a virtual environment (prevents conflicts with system packages)
 
+### 1. Get the code
+
+#### Option A: Download as ZIP (No Git Needed)
+1. Go to the repository: https://github.com/ninja7V/TopoptComec
+2. Click the green **Code** button (near the top right).
+3. Select **Download ZIP**.
+4. Extract the ZIP file to a folder on your computer (e.g., `TopoptComec-main`).
+5. Open a terminal/command prompt and navigate into the extracted folder:
 ```cmd
-git clone https://github.com/ninja7V/topopt-comec.git
-cd topopt-comec
+   cd path/to/TopoptComec-main
 ```
 
-Install dependencies
+#### Option B: Clone with Git (Recommended if you plan to pull the latest changes or contribute)
+```cmd
+git clone https://github.com/ninja7V/TopoptComec.git
+cd TopoptComec
+```
+
+### 2. Set Up a Virtual Environment (Recommended)
+Keeps everything clean and isolated.
+```cmd
+# Windows
+python -m venv venv
+venv\Scripts\activate
+
+# macOS / Linux
+python3 -m venv venv
+source venv/bin/activate
+```
+(You’ll see (venv) in your prompt.)
+
+### 3. Install dependencies
 ```cmd
 pip install -r requirements.txt
 ```
-Run
 
-GUI:
+### 4. Run the Tool
+
+#### GUI Mode (Interactive – Best for Exploring)
 ```cmd
 python main.py
 ```
-CLI:
+#### CLI Mode (Batch/Huge Mechanisms/Parallel Runs)
 ```cmd
-py main.py -preset ForceInverter_2Sup_2D
+python main.py -h                         # Full help & options
+python main.py -p ForceInverter_2Sup_2D   # Run a preset example
 ```
-Create an executable (optional)
+#### 5. Optional: Create a Standalone Executable
+Bundle into a single file for easy sharing (no Python install needed on target machine).
 ```cmd
-pyinstaller main.py
+pip install pyinstaller
+pyinstaller TopoptComec.spec
 ```
+Find the executable in dist/ (~170 MB).
 
 ---
 # User Interface Overview
@@ -64,39 +100,46 @@ All commands are located in the right hand side foldable panel.
 The panel contains
 * a header (title, info, display mode)
 * a preset container (pull-down, save, delete)
-* 7 foldable sections
+* 8 foldable sections (Dimensions, Regions, Forces, Supports, Materials, Optimizers, Analysis, Displacement)
 * a footer (create, binarize, save)
 * a bottom bar (logs, loading bar)
 
-![topopt-comec_foldable-sections](https://github.com/user-attachments/assets/aaac970c-098c-49b2-b00e-a44b4d1184da)
+![topoptcomec_foldable-sections](https://github.com/user-attachments/assets/aaac970c-098c-49b2-b00e-a44b4d1184da)
 
 ## Header
-The info button is a link to the project GitHub page.
+**Info button** is a link to the project GitHub page.
 
-The display mode button is a light/dark mode switch.
+**Help button** is a link to the wiki.
+
+**Report bug button** is a link to the issues GitHub page.
+
+The **display mode button** is a light/dark mode switch.
 The default mode is your OS default theme.
 To have the nicest UI, every icon is saved in svg format in two variants for each mode.
 
-![topopt-comec_display-mode](https://github.com/user-attachments/assets/dd99dedc-392a-410f-b146-082811cc6146)
+![topoptcomec_display-mode](https://github.com/user-attachments/assets/dd99dedc-392a-410f-b146-082811cc6146)
 
 ## Presets
-It is possible to choose a preset from the saved one, save your own, and delete one.
+It is possible to choose a preset from the list, save, and delete.
 
-The data will be stored in the Topopt-Comec\presets.json file.
+The data will be stored in the TopoptComec\presets.json file.
 There is no renaming option.
 Switching preset will remove the current result.
 
-![topopt-comec_presets](https://github.com/user-attachments/assets/b7840a54-79b3-40b7-bd83-b794c2a161d8)
+![topoptcomec_presets](https://github.com/user-attachments/assets/b7840a54-79b3-40b7-bd83-b794c2a161d8)
 
 ## Foldables sections
 
 ### Dimensions section
 Set the size of the rectangle frame. For a 2D mechanism, set the Z-axis to 0.
-Then set the volume fraction (between 0 and 1) to fill the domain.
+
+Then set the **volume fraction** (between 0 and 1) defines the material proportion to fill the domain.
+
+The **scale** will expand or reduce the domain as well as all the elements positions proportionally.
 
 👁️ Preview: display the frame with the axis scale and labels.
 
-![topopt-comec_dimensions](https://github.com/user-attachments/assets/3f722d68-2e9b-46d3-a71c-5c0a9de21ee9)
+![topoptcomec_dimensions](https://github.com/user-attachments/assets/3f722d68-2e9b-46d3-a71c-5c0a9de21ee9)
 
 ### Regions section
 You have the possibility to add a void/filled regions in the domain. It can be either a square or a circle (cube or sphere in 3D).
@@ -106,7 +149,7 @@ The regions don't count in the volume fraction.
 
 👁️ Preview: display a green dotted frame.
 
-![topopt-comec_regions](https://github.com/user-attachments/assets/ea5c17ef-d190-4944-8d0d-45e134e04fca)
+![topoptcomec_regions](https://github.com/user-attachments/assets/ea5c17ef-d190-4944-8d0d-45e134e04fca)
 
 ### Forces section
 You have to set at least one input force (red).
@@ -115,11 +158,13 @@ The mechanism will be compliant when giving output forces, otherwise, it will be
 
 The center of each force have to be located in the domain.
 
-A force without direction will not be considered.
+A force without direction, or in Z-direction for a 2D mechanism will not be considered.
+
+Forces can be removed or added up to 10.
 
 👁️ Preview: display forces as red and blue arrows.
 
-![topopt-comec_forces](https://github.com/user-attachments/assets/0cdd289c-e7a2-46c4-b476-fb5178520428)
+![topoptcomec_forces](https://github.com/user-attachments/assets/0cdd289c-e7a2-46c4-b476-fb5178520428)
 
 ### Supports section
 Supports are fixed points on which the materials can attach.
@@ -130,7 +175,7 @@ The supports have to be located in the domain.
 
 👁️ Preview: display supports as black triangles.
 
-![topopt-comec_supports](https://github.com/user-attachments/assets/c72013e5-6502-4c60-b455-c9b74fe54114)
+![topoptcomec_supports](https://github.com/user-attachments/assets/c72013e5-6502-4c60-b455-c9b74fe54114)
 
 ### Materials section
 Choose an initialization type (while respecting the volume fraction):
@@ -144,9 +189,11 @@ You have to set at least one material with the classic characteristics:
 
 You can assign a colour do differentiate the materials.
 
+At most 2 materials can be defined. The percentage sum must reach 100%, so modifying the percentage of one material will automatically adjust the other.
+
 👁️ Preview: display the materials as shades of the selected colour.
 
-![topopt-comec_material](https://github.com/user-attachments/assets/ce160503-e3c8-4251-ae81-748e53d30572)
+![topoptcomec_material](https://github.com/user-attachments/assets/ce160503-e3c8-4251-ae81-748e53d30572)
 
 ### Optimizer section
 The optimizer is a SIMP method with linear optimization based on a modified version of [165-line topology optimization code](https://www.topopt.mek.dtu.dk/Apps-and-software/Topology-optimization-codes-written-in-Python) from DTU.
@@ -157,45 +204,45 @@ Here are the main steps for each iteration:
 
 If no output force is defined, the classic optimization algorithm for rigid structure will be used. Otherwise, the modified algorithm for compliant mechanisms will be used. The difference between the 2 versions of the algorithm lies in the filtration. If 
 
-Two filters are available:
+Two **filters** are available:
 * sensitivity: averages sensitivities to ensure stable and physically meaningful optimization gradients
 * density: smooths the material distribution to avoid checkerboard patterns and mesh dependency
 
 It is however possible to run without any of them.
 
-One the filter chosen, there many parameters to tweak:
+Once the filter chosen, there many parameters to tweak:
 
-* The penalization parameter penalizes the intermediate densities. The higher, the faster the shades of grey will disappear.
+* The **penalization** parameter penalizes the intermediate densities. The higher, the faster the shades of grey will disappear.
 
-* The eta parameter is an exponent coefficient in the OC update to controls aggressiveness of density updates. The lower, the slower and more stable, the higher, the faster but riskier.
+* The **eta** parameter is an exponent coefficient in the OC update to controls aggressiveness of density updates. The lower, the slower and more stable, the higher, the faster but riskier.
 
-* The maximum change parameter limits the material displacement between the iterations. Similarly to eta, the lower, the slower but more stable, the higher, the faster the result appears but often at a result quality cost.
+* The **maximum change** parameter limits the material displacement between the iterations. Similarly to eta, the lower, the slower but more stable, the higher, the faster the result appears but often at a result quality cost.
 
-* The number of iterations let you control the convergence. In general you will get a good result starting around 30 iterations.
+* The **number of iterations** let you control the convergence. In general you will get a good result starting around 30 iterations.
 
 To speed up the process for big mechanisms, you can chose the iterative solver. It has been carefully chosen to give the faster results: Gradient Conjugate with Jacobi preconditioning.
 
-Note: the cuda solver (from cupy) is not used is the user has a Nvidia GPU because the performance gains occurs for huge matrixs (>300000 elem) which are normally not used.
+Note: the cuda solver (from cupy) is not used is the user has a Nvidia GPU because the performance gains occurs for huge matrices (>300000 elem) which are normally not used.
 
-![topopt-comec_optimizer](https://github.com/user-attachments/assets/dbca63f3-67b4-4f44-b18e-9d380ef59271)
+![topoptcomec_optimizer](https://github.com/user-attachments/assets/dbca63f3-67b4-4f44-b18e-9d380ef59271)
 
 ### Analysis section
 Once you have a result, you can analyze it through the following characteristics:
-* Does it contains some checkerboard patterns?
-* Is it watertight?
-* Is is thresholded?
-* Is is efficient?
+* Does it contains some **checkerboard patterns**?
+* Is it **watertight**?
+* Is is **thresholded**?
+* Is is **efficient**?
 
 ### Displacement section
-Analyze is good, seeing the mechanism in action is even better! You can here see how it will move when the input force is applied.
+Analyzing is good, seeing the mechanism in action is even better! You can here see how it will move when the input force is applied.
 
-The displacement value is the total displacement, which means each iteration will move a fraction of it.
+The **displacement value** is the total displacement, which means each iteration will move a fraction of it.
 
 If one iteration is set, a simple linear projection will be rendered, otherwise a more complex algorithm will be operated.
 
 👁️ Preview: display the displacement directions at some positions as red arrows.
 
-![topopt-comec_displacement](https://github.com/user-attachments/assets/48e16274-24a3-4beb-8b01-9499c8076b0a)
+![topoptcomec_displacement](https://github.com/user-attachments/assets/48e16274-24a3-4beb-8b01-9499c8076b0a)
 
 ## Footer
 In the footer, you will find the create button surrounded by a nice orange animation. After clicking create, you will have the possibility to stop the process.
@@ -208,7 +255,7 @@ Finally, you can save your result as
 * stl → process in CAD (here in [Blender](https://www.blender.org/)) or 3D print it
 * 3mf → keep colours/materials (view in [FreeCAD](https://www.freecad.org/))
 
-![topopt-comec_exports](https://github.com/user-attachments/assets/c11967b9-7617-40e7-90e0-2a59b7a3425d)
+![topoptcomec_exports](https://github.com/user-attachments/assets/c11967b9-7617-40e7-90e0-2a59b7a3425d)
 
 # Bottom bar
 It displays the latest logs line on the left for 3 seconds, and a loading bar on the right.
@@ -231,16 +278,16 @@ lizard -L 150 -C 30 -w .
 ```
 * 🐍 pytest: test the core functionalities
 ```cmd
-pytest
+pytest -W error --cov=app --cov-report=term-missing --cov-fail-under=80
 ```
-<img width="1053" height="437" alt="topopt-comec_tests" src="https://github.com/user-attachments/assets/32048dc5-0b84-4044-80d0-5633e4d7a13a" />
+<img width="1053" height="437" alt="topoptcomec_tests" src="https://github.com/user-attachments/assets/32048dc5-0b84-4044-80d0-5633e4d7a13a" />
 
 ---
 # Architecture
 
 ## File structure
 ```
-Topopt-Comec
+TopoptComec
 ├── app
 │   ├── core
 │   │   ├── analyzers.py
@@ -254,13 +301,22 @@ Topopt-Comec
 │   │   ├── main_window.py
 │   │   ├── parameter_manager.py
 │   │   ├── plotting.py
+│   │   ├── resource_path_finder.py
 │   │   ├── themes.py
 │   │   ├── widgets.py
 │   │   └── workers.py
 │   └── cli.py
+├── dist (once the executable is created)
+│   └── TopoptComec.exe
+├── docs
+│   ├── ARCHITECTURE.md
+│   ├── CODEMAP.md
+│   ├── EXAMPLE.md
+│   ├── GLOSSARY.md
+│   └── SKILL.md
 ├── icons
 │   └── ....svg
-├── results
+├── results (once a mechanism is saved)
 │   ├── ....png
 │   ├── ....stl
 │   ├── ....vti
@@ -270,7 +326,7 @@ Topopt-Comec
 │   ├── presets_test.json
 │   └── test_....py
 ├── .gitignore
-├── CONTRIBUTING.mx
+├── CONTRIBUTING.md
 ├── main.py
 ├── presets.json
 ├── README.md
@@ -280,7 +336,7 @@ Topopt-Comec
 ## Diagrams
 
 ### Workflow
-<img width="1024" height="650" alt="architecture" src="https://github.com/user-attachments/assets/372b32b5-5c2d-4cc8-8c08-440251383517" />
+<img width="1024" height="650" alt="architecture" src="https://github.com/user-attachments/assets/a26ee807-645f-4613-9e65-5be551b91996" />
 
 ### Mermaid
 ⚠️ Mostly right but to some arrows are missing/wrong ⚠️
