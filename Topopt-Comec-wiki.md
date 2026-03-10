@@ -1,10 +1,10 @@
 Welcome to the TopoptComec wiki!
 =================================
 
+<img width="40" height="40" alt="TopoptComec_logo" src="https://github.com/user-attachments/assets/f9c52608-3e6a-4eee-b37d-04df3979454c" />
+
 TopoptComec is an open-source tool for topology optimization of compliant mechanisms — with a user-friendly GUI, CLI and advanced options.
 It helps users dive into the world of compliant mechanisms by understanding, exploring, producing usable of compliant mechanisms.
-
-![topoptcomec_intro](https://github.com/user-attachments/assets/d52dd0da-99f2-4d63-a41b-cecffa173796)
 
 ## Background
 This project started in 2021.
@@ -76,7 +76,7 @@ python main.py
 python main.py -h                         # Full help & options
 python main.py -p ForceInverter_2Sup_2D   # Run a preset example
 ```
-#### 5. Optional: Create a Standalone Executable
+### 5. Optional: Create a Standalone Executable
 Bundle into a single file for easy sharing (no Python install needed on target machine).
 ```cmd
 pip install pyinstaller
@@ -104,7 +104,7 @@ The panel contains
 * a footer (create, binarize, save)
 * a bottom bar (logs, loading bar)
 
-![topoptcomec_foldable-sections](https://github.com/user-attachments/assets/aaac970c-098c-49b2-b00e-a44b4d1184da)
+![TopoptComec_foldable-sections](https://github.com/user-attachments/assets/6a5ffba9-d4eb-4fd9-a06c-757e714c8efe)
 
 ## Header
 **Info button** is a link to the project GitHub page.
@@ -117,7 +117,7 @@ The **display mode button** is a light/dark mode switch.
 The default mode is your OS default theme.
 To have the nicest UI, every icon is saved in svg format in two variants for each mode.
 
-![topoptcomec_display-mode](https://github.com/user-attachments/assets/dd99dedc-392a-410f-b146-082811cc6146)
+![TopoptComec_display-mode](https://github.com/user-attachments/assets/d79e763d-c5fb-4b3e-94ee-6213882d467a)
 
 ## Presets
 It is possible to choose a preset from the list, save, and delete.
@@ -222,7 +222,11 @@ Once the filter chosen, there many parameters to tweak:
 
 To speed up the process for big mechanisms, you can chose the iterative solver. It has been carefully chosen to give the faster results: Gradient Conjugate with Jacobi preconditioning.
 
-Note: the cuda solver (from cupy) is not used is the user has a Nvidia GPU because the performance gains occurs for huge matrices (>300000 elem) which are normally not used.
+Note:
+- the cuda solver (from cupy) is not used is the user has a Nvidia GPU because the performance gains occurs for huge matrices (>300000 elem) which are normally not used.
+- One optimization run on a single thread
+- Bistable mechanisms are not supported
+- There is no "parameter exploration" tool to find out which parameters give the best results.
 
 ![topoptcomec_optimizer](https://github.com/user-attachments/assets/dbca63f3-67b4-4f44-b18e-9d380ef59271)
 
@@ -280,7 +284,7 @@ lizard -L 150 -C 30 -w .
 ```cmd
 pytest -W error --cov=app --cov-report=term-missing --cov-fail-under=80
 ```
-<img width="1053" height="437" alt="topoptcomec_tests" src="https://github.com/user-attachments/assets/32048dc5-0b84-4044-80d0-5633e4d7a13a" />
+<img width="1052" height="440" alt="TopoptComec_tests" src="https://github.com/user-attachments/assets/4a0b89a7-b49a-4b2e-8cf7-a6e7467c5078" />
 
 ---
 # Architecture
@@ -317,10 +321,17 @@ TopoptComec
 ├── icons
 │   └── ....svg
 ├── results (once a mechanism is saved)
-│   ├── ....png
-│   ├── ....stl
-│   ├── ....vti
-│   └── ....3mf
+│   ├── Preset1
+│   │   ├── Preset1_creation
+│   │   │   └── Preset1_creation_....png
+│   │   ├── Preset1_displacement
+│   │   │   └── Preset1_displacement_....png
+│   │   ├── Preset1_density_field.npz
+│   │   ├── Preset1.png
+│   │   ├── Preset1.stl
+│   │   ├── Preset1.vti
+│   │   └── Preset1.3mf
+│   └── ...
 ├── tests
 │   ├── conftest.py
 │   ├── presets_test.json
@@ -336,78 +347,98 @@ TopoptComec
 ## Diagrams
 
 ### Workflow
-<img width="1024" height="650" alt="architecture" src="https://github.com/user-attachments/assets/a26ee807-645f-4613-9e65-5be551b91996" />
+<img width="1000" height="650" alt="architecture" src="https://github.com/user-attachments/assets/16e69b98-4544-4a06-9909-31450603b6de" />
 
 ### Mermaid
-⚠️ Mostly right but to some arrows are missing/wrong ⚠️
 ```mermaid
 flowchart TB
 %% ===== Entry & Config =====
 main_py["main.py"]
 presets_json["presets.json"]
+
 %% ===== APP Box =====
-subgraph APP ["app"]
+subgraph APP ["app/"]
     cli_py["cli.py"]
+
     %% ===== UI Box =====
-    subgraph UI ["app/ui"]
-        ui_main["main_window.py"]
+    subgraph UI ["app/ui/"]
+        ui_main["main_window.py\n(MainWindow)"]
         widgets["widgets.py"]
-        plotting["plotting.py"]
-        param_mgr["parameter_manager.py"]
+        plotting["plotting.py\n(PlottingMixin)"]
+        param_mgr["parameter_manager.py\n(ParameterManagerMixin)"]
         themes["themes.py"]
-        icons_py["icons.py"]
+        icons_py["icons.py\n(IconProvider)"]
+        res_path["resource_path_finder.py"]
         exporters["exporters.py"]
-        workers["workers.py"]
+        workers["workers.py\n(QThread workers)"]
     end
+
     %% ===== CORE Box =====
-    subgraph CORE ["app/core"]
+    subgraph CORE ["app/core/"]
         init["initializers.py"]
         opt["optimizers.py"]
         ana["analyzers.py"]
         disp["displacements.py"]
-        fem["fem.py"]
+        fem["fem.py\n(FEM)"]
     end
 end
-%% Entry Connections
-main_py --> ui_main
-main_py -->|"--preset flag"| cli_py
-%% CLI Logic
+
+%% ===== Entry Flow (real behavior) =====
+main_py -->|"always (imports)"| res_path
+main_py -->|"argv>1 => CLI mode"| cli_py
+main_py -->|"no args => GUI mode"| ui_main
+
+%% ===== CLI Logic =====
 cli_py -.->|"reads"| presets_json
 cli_py --> opt
 cli_py --> exporters
-%% UI Internal Flow
-ui_main --> plotting
-ui_main --> param_mgr
+cli_py -.->|"--displacement (conditional import/call)"| disp
+
+%% ===== GUI Logic =====
+ui_main -.->|"loads/saves"| presets_json
+ui_main -->|"inherits mixin"| plotting
+ui_main -->|"inherits mixin"| param_mgr
 ui_main --> widgets
+ui_main --> themes
 ui_main --> icons_py
+ui_main --> workers
 ui_main --> exporters
-widgets --> themes
+
 widgets --> icons_py
-widgets -->|"Create click"| workers
-%% Connections from Workers into Core
+
+%% ===== Workers into Core =====
 workers --> opt
 workers --> ana
 workers --> disp
-%% Internal Core Dependencies
+
+%% ===== Core Dependencies =====
 opt --> init
 opt --> fem
 disp --> fem
-plotting --> init
-%% Callbacks and Outputs
-workers -->|"update UI"| widgets
+
+%% ===== UI/Core cross-link =====
+plotting -.->|"lazy import (avoid circular)"| init
+
 %% ===== Resources & Output =====
-icons_folder["icons/*.svg"]
-results["results/*.png, *.stl, *.vti, *.3mf"]
+icons_folder["icons/*.(svg|png|jpg)"]
+results["results/**\n(*.png, *.stl, *.vti, *.3mf, *.npz)"]
+
+icons_py --> res_path
+res_path -.-> icons_folder
 icons_py -.-> icons_folder
+
+cli_py -.-> results
 exporters --> results
+
 %% ===== Tests Box =====
-subgraph Tests ["tests"]
-    tests_py["test_*.py"]
+subgraph Tests ["tests/"]
     conftest["conftest.py"]
+    tests_py["test_*.py"]
     presets_test["presets_test.json"]
 end
-%% Tests Relationship
+
 Tests -.->|"imports and tests"| APP
+tests_py -.->|"reads"| presets_test
 ```
 ---
 💬 Contributions, feedback, and ideas are always welcome!
