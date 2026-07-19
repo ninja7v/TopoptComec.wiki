@@ -19,68 +19,48 @@ To make it usable for others (and for future me), I decided to build an interfac
 
 **TopoptComec v3** (March 2026) is the biggest leap yet. This version delivers a 10× faster optimizer, multi-material design, time estimation, analysis metrics, 3MF export, CLI support for huge mechanisms, support radius control, optional filter removal, and a refined UI with improved dark mode and bigger controls. Every area — speed, features, stability, and usability — has been significantly improved.
 
+**TopoptComec v4** (July 2026) focuses on making the optimizer faster, more capable, and easier to use. The FEM solver has been completely reworked for better performance and accuracy, PyVista replaces Matplotlib for modern 3D visualization, and optimization can now continue directly from previous results. The release also introduces keyboard-based editing of forces and supports, material assignment, result validation, CLI plot previews, CSV loss-function export, new presets, numerous UI refinements, cleaner code, and many bug fixes.
+
 Read below to see what it can do and how it works.
 
 ---
 # 🚀 Start
 
 ### Prerequisites
-- **Python 3.10+**
-- Git (to clone the repo if wanted)
-- Optional but **strongly recommended**: a virtual environment (prevents conflicts with system packages)
+- **Python 3.10+** (tested up to 3.14)
+- Git (to clone the repo)
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) — manages an isolated environment for you, no manual venv/pip setup needed
 
 ### 1. Get the code
-
-#### Option A: Download as ZIP (No Git Needed)
-1. Go to the repository: https://github.com/ninja7V/TopoptComec
-2. Click the green **Code** button (near the top right).
-3. Select **Download ZIP**.
-4. Extract the ZIP file to a folder on your computer (e.g., `TopoptComec-main`).
-5. Open a terminal/command prompt and navigate into the extracted folder:
+Open the folder you want TopoptComec to be in a terminal and run:
 ```cmd
-   cd path/to/TopoptComec-main
+git clone https://github.com/ninja7V/topoptcomec.git
+cd topoptcomec
 ```
 
-#### Option B: Clone with Git (Recommended if you plan to pull the latest changes or contribute)
-```cmd
-git clone https://github.com/ninja7V/TopoptComec.git
-cd TopoptComec
-```
-
-### 2. Set Up a Virtual Environment (Recommended)
-Keeps everything clean and isolated.
-```cmd
-# Windows
-python -m venv venv
-venv\Scripts\activate
-
-# macOS / Linux
-python3 -m venv venv
-source venv/bin/activate
-```
-(You’ll see (venv) in your prompt.)
-
-### 3. Install dependencies
-```cmd
-pip install -r requirements.txt
-```
-
-### 4. Run the Tool
-
+### 2. Run
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) if you don't already have it.
 #### GUI Mode (Interactive – Best for Exploring)
 ```cmd
-python main.py
+uv run topoptcomec
 ```
 #### CLI Mode (Batch/Huge Mechanisms/Parallel Runs)
 ```cmd
-python main.py -h                         # Full help & options
-python main.py -p ForceInverter_2Sup_2D   # Run a preset example
+uv run topoptcomec -h                                           # Full help & options
+uv run topoptcomec -p Gripper_2D                                # Run a preset
+uv run topoptcomec -p Gripper_2D -a                             # Run a preset with the analysis
+uv run topoptcomec -p Gripper_2D,BeeSting_3D -f png --preview   # Parallel run with terminal preview
 ```
-### 5. Optional: Create a Standalone Executable
+uv creates and manages an isolated virtual environment for you; no manual venv/pip setup needed.
+
+### 3. Create
+Tweak the parameters or choose a preset and hit "Create"!
+
+### 4. Optional: Create a Standalone Executable
 Bundle into a single file for easy sharing (no Python install needed on target machine).
 ```cmd
-pip install pyinstaller
-pyinstaller TopoptComec.spec
+uv pip install pyinstaller
+uv run pyinstaller TopoptComec.spec
 ```
 Find the executable in dist/ (~170 MB).
 
@@ -88,7 +68,7 @@ Find the executable in dist/ (~170 MB).
 # User Interface Overview
 
 ## Design View
-The main display is a Matplotlib render of the parameters and the model.
+The main display is a PyVista render of the parameters and the model.
 
 ⚠️ It may be laggy in 3D.
 
@@ -137,6 +117,8 @@ Then set the **volume fraction** (between 0 and 1) defines the material proporti
 
 The **scale** will expand or reduce the domain as well as all the elements positions proportionally.
 
+🖌️ Replot: full replot of the design view (frame, axes, and all overlays) when the grid size or scale changes; the volume fraction has no visual impact.
+
 👁️ Preview: display the frame with the axis scale and labels.
 
 ![topoptcomec_dimensions](https://github.com/user-attachments/assets/3f722d68-2e9b-46d3-a71c-5c0a9de21ee9)
@@ -147,13 +129,17 @@ You have the possibility to add a void/filled regions in the domain. It can be e
 Give it a center inside the domain and a radius.
 The regions don't count in the volume fraction.
 
+In 2D, regions can also be repositioned directly on the plot: hover over a region and press `p` to select it, then use the keyboard arrow keys to move it (hold `Shift` for a larger step; press `Esc` to deselect).
+
+🖌️ Replot: refreshes the region overlay and the material layer (the density field is re-initialized with the new region applied).
+
 👁️ Preview: display a green dotted frame.
 
 ![topoptcomec_regions](https://github.com/user-attachments/assets/ea5c17ef-d190-4944-8d0d-45e134e04fca)
 
 ### Forces section
 You have to set at least one input force (red).
-If no support is set, an one output force (blue) is also mandatory.
+If no support is set, one output force (blue) is also mandatory.
 The mechanism will be compliant when giving output forces, otherwise, it will be a rigid structure.
 
 The center of each force have to be located in the domain.
@@ -161,6 +147,10 @@ The center of each force have to be located in the domain.
 A force without direction, or in Z-direction for a 2D mechanism will not be considered.
 
 Forces can be removed or added up to 10.
+
+In 2D, forces can also be repositioned directly on the plot: hover over a force and press `p` to select it, then use the keyboard arrow keys to move it (hold `Shift` for a larger step; press `Esc` to deselect). To rotate the selected force's direction, press `r` (`Shift`+`r` reverses the cycle); this also works in 3D.
+
+🖌️ Replot: refreshes the force arrows overlay (positions and directions). Force magnitudes (finorm/fonorm) don't trigger a replot — the arrow length is fixed.
 
 👁️ Preview: display forces as red and blue arrows.
 
@@ -172,6 +162,8 @@ Supports are fixed points on which the materials can attach.
 Supports are not required, unless no output force (blue) is defined. They can be removed or added up to 10.
 
 The supports have to be located in the domain.
+
+🖌️ Replot: refreshes the support markers overlay (positions and radius). The dimension selector (sdim) doesn't trigger a replot — the cone marker shape doesn't depend on direction.
 
 👁️ Preview: display supports as black triangles.
 
@@ -191,6 +183,8 @@ You can assign a colour do differentiate the materials.
 
 At most 2 materials can be defined. The percentage sum must reach 100%, so modifying the percentage of one material will automatically adjust the other.
 
+🖌️ Replot: refreshes the material layer (colors and distribution). Mechanical properties (E, nu) don't trigger a replot.
+
 👁️ Preview: display the materials as shades of the selected colour.
 
 ![topoptcomec_material](https://github.com/user-attachments/assets/ce160503-e3c8-4251-ae81-748e53d30572)
@@ -202,7 +196,7 @@ Here are the main steps for each iteration:
 * Filtering
 * Optimality criterion update
 
-If no output force is defined, the classic optimization algorithm for rigid structure will be used. Otherwise, the modified algorithm for compliant mechanisms will be used. The difference between the 2 versions of the algorithm lies in the filtration. If 
+If no output force is defined, the classic optimization algorithm for rigid structures will be used. Otherwise, the modified algorithm for compliant mechanisms will be used. The difference between the two versions lies in the objective and its associated sensitivity: the rigid case minimizes total compliance, while the compliant case maximizes the output displacement.
 
 Two **filters** are available:
 * sensitivity: averages sensitivities to ensure stable and physically meaningful optimization gradients
@@ -223,7 +217,7 @@ Once the filter chosen, there many parameters to tweak:
 To speed up the process for big mechanisms, you can chose the iterative solver. It has been carefully chosen to give the faster results: Gradient Conjugate with Jacobi preconditioning.
 
 Note:
-- the cuda solver (from cupy) is not used is the user has a Nvidia GPU because the performance gains occurs for huge matrices (>300000 elem) which are normally not used.
+- the cuda solver (from cupy) is not used if the user has an Nvidia GPU because the performance gains occur for huge matrices (>300000 elements) which are normally not used.
 - One optimization run on a single thread
 - Bistable mechanisms are not supported
 - There is no "parameter exploration" tool to find out which parameters give the best results.
@@ -243,6 +237,8 @@ Analyzing is good, seeing the mechanism in action is even better! You can here s
 The **displacement value** is the total displacement, which means each iteration will move a fraction of it.
 
 If one iteration is set, a simple linear projection will be rendered, otherwise a more complex algorithm will be operated.
+
+🖌️ Replot: refreshes the displacement preview arrows (driven by the displacement value). The iteration count only affects the next displacement run, not the preview.
 
 👁️ Preview: display the displacement directions at some positions as red arrows.
 
@@ -267,24 +263,24 @@ It informs the user about the current status, and helps to debug.
 
 ---
 # Tests
-Some checks and tests are integrated in the GitHub workflow thanks to the *.github/workflows/tests.yml* file:
-* 🇷 ruff: analyze the code
+Some checks and tests are integrated in the GitHub workflow thanks to the *.github/workflows/tests.yml* file, run on Python 3.10 to 3.14:
+* 🇷 ruff: lint the code
 ```cmd
 ruff check .
 ```
-* ⚫ black: format the code
+* 🇷 ruff: format check the code
 ```cmd
-black --check .
+ruff format --check .
 ```
 * 🦎 lizard: analyze the complexity of the code
 ```cmd
-lizard -L 150 -C 30 -w .
+lizard -L 150 -C 30 -w topoptcomec tests
 ```
 * 🐍 pytest: test the core functionalities
 ```cmd
-pytest -W error --cov=app --cov-report=term-missing --cov-fail-under=80
+pytest -W error --cov=topoptcomec --cov-report=term-missing --cov-fail-under=80
 ```
-<img width="1052" height="440" alt="TopoptComec_tests" src="https://github.com/user-attachments/assets/4a0b89a7-b49a-4b2e-8cf7-a6e7467c5078" />
+<img width="1202" height="442" alt="image" src="https://github.com/user-attachments/assets/351d9b30-df1e-49f3-af69-5f76c7fd67d7" />
 
 ---
 # Architecture
@@ -292,15 +288,21 @@ pytest -W error --cov=app --cov-report=term-missing --cov-fail-under=80
 ## File structure
 ```
 TopoptComec
-├── app
+├── topoptcomec
 │   ├── core
 │   │   ├── analyzers.py
 │   │   ├── displacements.py
 │   │   ├── fem.py
+│   │   ├── grid.py
 │   │   ├── initializers.py
-│   │   └── optimizers.py
-│   ├── ui
-│   │   ├── exporters.py
+│   │   ├── model.py
+│   │   ├── optimizers.py
+│   │   ├── post_processing.py
+│   │   └── preset_format.py
+│   ├── cli
+│   │   ├── cli.py
+│   │   └── cli_preview.py
+│   ├── gui
 │   │   ├── icons.py
 │   │   ├── main_window.py
 │   │   ├── parameter_manager.py
@@ -309,7 +311,14 @@ TopoptComec
 │   │   ├── themes.py
 │   │   ├── widgets.py
 │   │   └── workers.py
-│   └── cli.py
+│   ├── icons
+│   │   └── ....svg
+│   ├── __main__.py
+│   ├── exporters.py
+│   ├── parameter_check.py
+│   ├── presets_io.py
+│   ├── presets.json
+│   └── time_estimation.py
 ├── dist (once the executable is created)
 │   └── TopoptComec.exe
 ├── docs
@@ -318,8 +327,6 @@ TopoptComec
 │   ├── EXAMPLE.md
 │   ├── GLOSSARY.md
 │   └── SKILL.md
-├── icons
-│   └── ....svg
 ├── results (once a mechanism is saved)
 │   ├── Preset1
 │   │   ├── Preset1_creation
@@ -335,13 +342,21 @@ TopoptComec
 ├── tests
 │   ├── conftest.py
 │   ├── presets_test.json
+│   ├── references
+│   │   └── ....npz
 │   └── test_....py
+├── .github
+│   └── workflows
+│       └── tests.yml
 ├── .gitignore
 ├── CONTRIBUTING.md
-├── main.py
-├── presets.json
+├── LICENSE.txt
 ├── README.md
-└── requirements.txt
+├── TopoptComec.spec
+├── main.py
+├── pyproject.toml
+├── requirements.txt
+└── requirements-dev.txt
 ```
 
 ## Diagrams
@@ -353,15 +368,26 @@ TopoptComec
 ```mermaid
 flowchart TB
 %% ===== Entry & Config =====
-main_py["main.py"]
+main_py["main.py\n(wrapper)"]
+dunder["topoptcomec/__main__.py\n(GUI / CLI switch)"]
 presets_json["presets.json"]
 
-%% ===== APP Box =====
-subgraph APP ["app/"]
-    cli_py["cli.py"]
+%% ===== PACKAGE Box =====
+subgraph PKG ["topoptcomec/"]
+    %% ===== Shared =====
+    exporters["exporters.py\n(PNG/STL/VTI/3MF)"]
+    param_check["parameter_check.py\n(ParameterCheck)"]
+    presets_io["presets_io.py"]
+    time_est["time_estimation.py"]
 
-    %% ===== UI Box =====
-    subgraph UI ["app/ui/"]
+    %% ===== CLI =====
+    subgraph CLI ["topoptcomec/cli/"]
+        cli_py["cli.py"]
+        cli_prev["cli_preview.py"]
+    end
+
+    %% ===== GUI =====
+    subgraph GUI ["topoptcomec/gui/"]
         ui_main["main_window.py\n(MainWindow)"]
         widgets["widgets.py"]
         plotting["plotting.py\n(PlottingMixin)"]
@@ -369,33 +395,40 @@ subgraph APP ["app/"]
         themes["themes.py"]
         icons_py["icons.py\n(IconProvider)"]
         res_path["resource_path_finder.py"]
-        exporters["exporters.py"]
         workers["workers.py\n(QThread workers)"]
     end
 
-    %% ===== CORE Box =====
-    subgraph CORE ["app/core/"]
+    %% ===== CORE =====
+    subgraph CORE ["topoptcomec/core/"]
+        grid["grid.py\n(StructuredGrid)"]
+        model["model.py\n(Load/Support/Region)"]
+        preset_fmt["preset_format.py"]
         init["initializers.py"]
         opt["optimizers.py"]
         ana["analyzers.py"]
         disp["displacements.py"]
+        post["post_processing.py"]
         fem["fem.py\n(FEM)"]
     end
 end
 
-%% ===== Entry Flow (real behavior) =====
-main_py -->|"always (imports)"| res_path
-main_py -->|"argv>1 => CLI mode"| cli_py
-main_py -->|"no args => GUI mode"| ui_main
+%% ===== Entry Flow =====
+main_py -->|"delegates"| dunder
+dunder -->|"argv>1 => CLI mode"| cli_py
+dunder -->|"no args => GUI mode"| ui_main
 
 %% ===== CLI Logic =====
-cli_py -.->|"reads"| presets_json
+cli_py -.->|"reads via"| presets_io
+presets_io -.->|"locates"| presets_json
 cli_py --> opt
 cli_py --> exporters
-cli_py -.->|"--displacement (conditional import/call)"| disp
+cli_py -.->|"--displacement"| disp
+cli_py -.->|"--analysis"| ana
+cli_py -.->|"--preview"| cli_prev
+cli_py --> param_check
 
 %% ===== GUI Logic =====
-ui_main -.->|"loads/saves"| presets_json
+ui_main -.->|"loads/saves via"| presets_io
 ui_main -->|"inherits mixin"| plotting
 ui_main -->|"inherits mixin"| param_mgr
 ui_main --> widgets
@@ -403,6 +436,8 @@ ui_main --> themes
 ui_main --> icons_py
 ui_main --> workers
 ui_main --> exporters
+ui_main --> param_check
+ui_main --> time_est
 
 widgets --> icons_py
 
@@ -414,13 +449,20 @@ workers --> disp
 %% ===== Core Dependencies =====
 opt --> init
 opt --> fem
+opt --> preset_fmt
+opt --> post
 disp --> fem
+disp --> post
+fem --> grid
+fem --> model
+preset_fmt --> model
+opt --> grid
 
 %% ===== UI/Core cross-link =====
 plotting -.->|"lazy import (avoid circular)"| init
 
 %% ===== Resources & Output =====
-icons_folder["icons/*.(svg|png|jpg)"]
+icons_folder["topoptcomec/icons/*.(svg|png|jpg)"]
 results["results/**\n(*.png, *.stl, *.vti, *.3mf, *.npz)"]
 
 icons_py --> res_path
@@ -435,10 +477,12 @@ subgraph Tests ["tests/"]
     conftest["conftest.py"]
     tests_py["test_*.py"]
     presets_test["presets_test.json"]
+    references["references/\n(regenerate_references.py)"]
 end
 
-Tests -.->|"imports and tests"| APP
+Tests -.->|"imports and tests"| PKG
 tests_py -.->|"reads"| presets_test
+tests_py -.->|"compares against"| references
 ```
 ---
 💬 Contributions, feedback, and ideas are always welcome!
